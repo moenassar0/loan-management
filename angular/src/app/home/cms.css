@@ -1,0 +1,358 @@
+.cms {
+  min-height: 100dvh;
+  background: #f5f7fb;
+  color: #16233c;
+  font:
+    14px/1.5 'Segoe UI',
+    sans-serif;
+  --line: #e1e7f0;
+  --blue: #2156d7;
+  & .wrap {
+    width: min(1180px, 92%);
+    margin: auto;
+  }
+  & header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+  }
+  & .bar,
+  & .brand,
+  & nav,
+  & nav a,
+  & .session,
+  & .heading,
+  & .toolbar,
+  & .search,
+  & .switcher,
+  & .switcher button {
+    display: flex;
+    align-items: center;
+  }
+  & .brand {
+    gap: 10px;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    font-weight: 650;
+  }
+  & .bar {
+    gap: 6%;
+    min-height: 74px;
+  }
+  & nav {
+    gap: 26px;
+  }
+  & nav a {
+    gap: 8px;
+    padding: 26px 4px 24px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    color: #53617a;
+  }
+  & nav a:is(.active, .current) {
+    color: var(--blue);
+    border-color: currentColor;
+  }
+  & .session {
+    margin-left: auto;
+    gap: 20px;
+    color: #63708a;
+    font-size: 13px;
+  }
+  & .session button {
+    padding: 9px;
+    border-radius: 8px;
+  }
+  & .session button:hover {
+    background: #eef3fc;
+  }
+  & svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & main {
+    padding: 38px 0 56px;
+  }
+  & .heading {
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  & h1,
+  & h2 {
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 650;
+    letter-spacing: -0.9px;
+    line-height: 1.25;
+  }
+  & h2 {
+    font-size: 22px;
+  }
+  & button {
+    cursor: pointer;
+  }
+  & .primary,
+  & .secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  & .primary {
+    color: white;
+    background: var(--blue);
+    box-shadow: 0 2px 3px #1946bb22;
+  }
+  & .primary:hover {
+    background: #143faa;
+  }
+  & .secondary {
+    border: 1px solid #d7dfeb;
+  }
+  & .secondary:hover,
+  & tr.clickable:hover,
+  & tr.clickable:focus-within {
+    background: #f7faff;
+  }
+  & tr.clickable {
+    cursor: pointer;
+  }
+  & .text-action {
+    color: var(--blue);
+    font-weight: 600;
+    padding: 6px 0;
+  }
+  & .text-action:hover {
+    text-decoration: underline;
+  }
+  & .panel {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 2px 5px #12274a06;
+  }
+  & .toolbar {
+    padding: 18px 22px;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  & .search {
+    width: min(100%, 340px);
+    position: relative;
+    flex: 1 1 230px;
+    max-width: 340px;
+  }
+  & .search svg {
+    position: absolute;
+    left: 13px;
+    color: #77869f;
+  }
+  & input,
+  & select {
+    background: white;
+    color: #24354f;
+    border: 1px solid #d7dfeb;
+    border-radius: 8px;
+    height: 40px;
+    padding: 0 12px;
+    font-weight: 400;
+  }
+  & input {
+    width: 100%;
+  }
+  & .search input {
+    padding-left: 40px;
+  }
+  & select {
+    cursor: pointer;
+    padding-right: 22px;
+  }
+  & :focus-visible {
+    outline: 2px solid #548bff;
+    outline-offset: 2px;
+  }
+  & table {
+    width: 100%;
+    white-space: nowrap;
+    text-align: left;
+    color: #364660;
+  }
+  & th,
+  & td {
+    padding: 0 22px;
+    height: 56px;
+    border-block: 1px solid #e9edf4;
+  }
+  & th {
+    font-size: 13px;
+    background: #f7f9fc;
+    height: 44px;
+    color: #51617a;
+    font-weight: 600;
+  }
+  & th span {
+    margin-left: 4px;
+    color: #8292ad;
+  }
+  & td:nth-child(2) {
+    font-weight: 600;
+    color: #1d2a40;
+  }
+  & .reference {
+    font-variant-numeric: tabular-nums;
+    color: #50627e;
+  }
+  & .money {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  & .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #edf1f6;
+    color: #4f6078;
+  }
+  & .badge:before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+  }
+  & [data-status='Approved'] {
+    color: #097455;
+    background: #e1f7ef;
+  }
+  & [data-status='Pending'] {
+    color: #915203;
+    background: #fff3d6;
+  }
+  & [data-status='Rejected'] {
+    color: #b43449;
+    background: #ffe9ed;
+  }
+  & .empty {
+    height: 130px;
+    text-align: center;
+  }
+  & footer {
+    padding: 14px 22px;
+    color: #596b85;
+    font-size: 13px;
+  }
+  & .switcher {
+    gap: 22px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .switcher button {
+    gap: 8px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    padding: 6px 2px 12px;
+    color: #5b6781;
+  }
+  & .switcher span {
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: #e8edf6;
+    font-size: 12px;
+  }
+  & .switcher [aria-pressed='true'] {
+    color: var(--blue);
+    border-color: currentColor;
+  }
+  & .loan-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 22px;
+    padding: 24px;
+  }
+  & dt,
+  & form p {
+    color: #5c6b85;
+  }
+  & dd {
+    margin-top: 4px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  & .create {
+    max-width: 680px;
+    margin: auto;
+  }
+  & .create h1 {
+    margin: 14px 0 24px;
+  }
+  & form {
+    padding: clamp(18px, 4vw, 32px);
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 22px;
+  }
+  & form label {
+    display: grid;
+    gap: 7px;
+    font-weight: 600;
+    min-width: 0;
+  }
+  & form small {
+    color: #ac2940;
+    font-weight: 400;
+  }
+  & form .ng-invalid.ng-touched {
+    border-color: #cf4057;
+  }
+  & .wide {
+    grid-column: 1/-1;
+  }
+  @media (max-width: 720px) {
+    & .bar {
+      flex-wrap: wrap;
+      padding-top: 16px;
+    }
+    & .brand {
+      font-size: 16px;
+    }
+    & .session {
+      gap: 4px;
+      font-size: 12px;
+    }
+    & nav {
+      order: 3;
+      width: 100%;
+    }
+    & nav a {
+      padding: 16px 4px 12px;
+    }
+    & main {
+      padding-top: 24px;
+    }
+    & th,
+    & td {
+      padding-inline: 14px;
+    }
+    & .toolbar {
+      padding: 14px;
+    }
+    & form {
+      grid-template-columns: 1fr;
+    }
+  }
+}

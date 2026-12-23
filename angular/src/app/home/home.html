@@ -1,0 +1,27 @@
+<div class="cms">
+  <header>
+    <div class="wrap bar">
+      <a routerLink="/home" class="brand"
+        ><img src="logo.svg" width="32" height="32" alt="" />Loan Management</a
+      >
+      <nav aria-label="Main">
+        <a routerLink="/loans" routerLinkActive="active" [class.current]="router.url === '/home'">
+          <svg viewBox="0 0 24 24"><path d="M4 4h6l2 3h9v13H3V4Z M3 11h18" /></svg>Loans</a
+        >
+        <a routerLink="/tasks" routerLinkActive="active">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="17" rx="3" />
+            <path d="M9 3h6v4H9z M8 14l3 3 5-6" />
+          </svg>
+          User tasks
+        </a>
+      </nav>
+      <div class="session">
+        <button (click)="signOut()" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4v16h6 M9 12h12m-5-5 5 5-5 5" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap"><router-outlet /></main>
+</div>

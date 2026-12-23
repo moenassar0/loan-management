@@ -1,0 +1,89 @@
+<section class="panel">
+  <div class="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        #search
+        type="search"
+        [placeholder]="searchPlaceholder()"
+        [attr.aria-label]="'Search ' + caption()"
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+    </label>
+    <ng-content />
+  </div>
+
+  <div class="overflow-x-auto">
+    <table [attr.aria-label]="caption()">
+      <thead>
+        <tr>
+          @for (col of columns(); track col.field) {
+            @let direction = sort()?.field === col.field ? sort()?.direction : null;
+            <th scope="col" [class.money]="col.kind === 'amount'" [attr.aria-sort]="direction">
+              <button type="button" (click)="toggleSort(col.field)">
+                {{ col.label }}
+                <span aria-hidden="true">{{ direction ? sortIcons[direction] : '↕' }}</span>
+              </button>
+            </th>
+          }
+          @if (action()) {
+            <th scope="col" class="text-right">Action</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of visibleRows(); track row[rowKey()]) {
+          <tr [class.clickable]="clickable()" (click)="rowClick.emit(row)">
+            @for (col of columns(); track col.field; let first = $first) {
+              @let value = cell(row, col);
+              <td
+                [class.money]="col.kind === 'amount'"
+                [class.reference]="col.kind === 'reference'"
+              >
+                @if (first && clickable()) {
+                  <button type="button" class="text-action">{{ value }}</button>
+                } @else if (col.kind === 'status') {
+                  <span class="badge" [attr.data-status]="value">{{ value }}</span>
+                } @else {
+                  {{ value }}
+                }
+              </td>
+            }
+            @if (action(); as actionLabel) {
+              <td class="text-right">
+                @if (actionLabel(row); as label) {
+                  <button
+                    type="button"
+                    class="text-action disabled:opacity-60"
+                    [disabled]="actionDisabled()"
+                    (click)="$event.stopPropagation(); selected.emit(row)"
+                  >
+                    {{ label }}
+                  </button>
+                } @else {
+                  -
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="empty" [attr.colspan]="columns().length + (action() ? 1 : 0)">
+              <app-no-data-found />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer aria-live="polite">
+    @let count = visibleRows().length;
+    {{ count }} {{ count === 1 ? 'result' : 'results' }}
+  </footer>
+</section>
