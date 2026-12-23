@@ -1,0 +1,23 @@
+# Angular
+/angular/node_modules/
+/angular/.angular/
+/angular/dist/
+/angular/out-tsc/
+/angular/coverage/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
