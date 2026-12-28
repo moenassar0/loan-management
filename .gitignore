@@ -21,3 +21,19 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Spring Boot
+/spring-boot/target/
+/spring-boot/out/
+*.class
+/spring-boot/db
+/spring-boot/examples
+
+# Local configuration
+/spring-boot/src/main/resources/application-local.*
+
+# Private keys and keystores
+*.pem
+*.key
+*.p12
+*.jks
