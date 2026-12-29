@@ -1,0 +1,72 @@
+<a class="text-action" routerLink="/loans">← Back to loans</a>
+
+@if (isLoanLoading) {
+  <p class="panel mt-4 p-6 text-center" role="status">Loading loan details.</p>
+} @else if (loanLoadFailed) {
+  <div class="panel mt-4 p-6 text-center">
+    <p role="alert">Unable to load loan details.</p>
+    <button class="text-action" (click)="loadLoan()">Try again</button>
+  </div>
+} @else if (loan; as item) {
+  <section aria-labelledby="loan-title">
+    <h1 id="loan-title" class="mt-4 mb-5">Loan LN-{{ item.id }}</h1>
+    <dl class="panel loan-details">
+      <div>
+        <dt>Customer</dt>
+        <dd>{{ item.customerName }}</dd>
+      </div>
+      <div>
+        <dt>Amount</dt>
+        <dd>{{ amount(item) }}</dd>
+      </div>
+      <div>
+        <dt>Term</dt>
+        <dd>{{ item.durationMonths }} months</dd>
+      </div>
+      <div>
+        <dt>Loan status</dt>
+        @let status = statusLabel(item.status);
+        <dd>
+          <span class="badge" [attr.data-status]="status">{{ status }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Submitted by</dt>
+        <dd>{{ item.submittedBy }}</dd>
+      </div>
+      <div>
+        <dt>Submitted on</dt>
+        <dd>{{ formatDate(item.createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Workflow status</dt>
+        <dd>{{ statusLabel(item.workflowStatus) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="mt-8" aria-labelledby="tasks-title">
+    <h2 id="tasks-title" class="mb-4">Active tasks</h2>
+    <app-tasks
+      [loan]="item"
+      [activeTasks]="activeTasks"
+      [loading]="isTasksLoading"
+      [loadFailed]="tasksLoadFailed"
+      (refreshTasks)="refreshTasksAndReviews()"
+    />
+  </section>
+
+  <section class="mt-8" aria-labelledby="reviews-title">
+    <h2 id="reviews-title" class="mb-4">Loan reviews</h2>
+    @if (isReviewsLoading) {
+      <p class="panel p-6 text-center" role="status">Loading loan reviews.</p>
+    } @else if (reviewsLoadFailed) {
+      <div class="panel p-6 text-center">
+        <p role="alert">Unable to load loan reviews.</p>
+        <button type="button" class="text-action" (click)="loadReviews()">Try again</button>
+      </div>
+    } @else {
+      <app-reviewer-inbox [reviews]="loanReviews" />
+    }
+  </section>
+}

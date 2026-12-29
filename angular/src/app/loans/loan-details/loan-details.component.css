@@ -1,0 +1,16 @@
+.loan-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 22px;
+  padding: 24px;
+}
+
+dt {
+  color: #5c6b85;
+}
+
+dd {
+  margin-top: 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

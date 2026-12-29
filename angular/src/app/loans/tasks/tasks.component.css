@@ -1,0 +1,31 @@
+.switcher,
+.switcher button {
+  display: flex;
+  align-items: center;
+}
+
+.switcher {
+  gap: 22px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.switcher button {
+  gap: 8px;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  padding: 6px 2px 12px;
+  color: #5b6781;
+}
+
+.switcher span {
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: #e8edf6;
+  font-size: 12px;
+}
+
+.switcher [aria-pressed='true'] {
+  color: var(--blue);
+  border-color: currentColor;
+}

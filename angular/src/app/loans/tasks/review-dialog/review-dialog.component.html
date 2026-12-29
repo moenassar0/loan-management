@@ -1,0 +1,39 @@
+<dialog
+  #dialog
+  aria-labelledby="review-title"
+  class="m-auto w-full max-w-md rounded-xl p-6 text-slate-800 shadow-xl backdrop:bg-slate-900/40"
+  (cancel)="!saving()"
+  (close)="closed.emit(dialog.returnValue === 'completed')"
+>
+  <form (submit)="$event.preventDefault(); complete(decision.value, comment.value)">
+    <fieldset class="grid gap-5" [disabled]="saving()">
+      <h2 id="review-title">Review task</h2>
+      <label class="grid gap-2 font-medium">
+        Decision
+        <select #decision required>
+          <option value="" disabled selected>Select a decision</option>
+          <option value="APPROVED">Approve</option>
+          <option value="REJECTED">Reject</option>
+        </select>
+      </label>
+      <label class="grid gap-2 font-medium">
+        Comment (optional)
+        <textarea
+          #comment
+          rows="3"
+          maxlength="1000"
+          class="resize-y rounded-lg border border-slate-300 p-3 font-normal"
+        ></textarea>
+      </label>
+      @if (error()) {
+        <p role="alert" class="text-red-700">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-3">
+        <button type="button" class="secondary" (click)="dialog.close()">Cancel</button>
+        <button type="submit" class="primary disabled:opacity-60">
+          {{ saving() ? 'Saving...' : 'Done' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
