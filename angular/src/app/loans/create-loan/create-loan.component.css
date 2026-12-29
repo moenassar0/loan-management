@@ -1,0 +1,45 @@
+form p {
+  color: #5c6b85;
+}
+
+.create {
+  max-width: 680px;
+  margin: auto;
+}
+
+.create h1 {
+  margin: 14px 0 24px;
+}
+
+form {
+  padding: clamp(18px, 4vw, 32px);
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 22px;
+}
+
+form label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+form small {
+  color: #ac2940;
+  font-weight: 400;
+}
+
+form .ng-invalid.ng-touched {
+  border-color: #cf4057;
+}
+
+.wide {
+  grid-column: 1/-1;
+}
+
+@media (max-width: 720px) {
+  form {
+    grid-template-columns: 1fr;
+  }
+}

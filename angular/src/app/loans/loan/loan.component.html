@@ -1,0 +1,42 @@
+<div class="heading">
+  <h1>Loan applications</h1>
+  <a routerLink="/loans/new" class="primary">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    Create loan
+  </a>
+</div>
+@if (loadFailed()) {
+  <div class="panel p-6 text-center">
+    <p role="alert">Unable to load loans.</p>
+    <button class="text-action" (click)="loadLoans()">Try again</button>
+  </div>
+} @else if (loans(); as result) {
+  <app-data-table
+    caption="Loan applications"
+    [dataInfo]="columns"
+    [data]="rows()"
+    (rowClicked)="router.navigate(['/loans', $event.id])"
+  />
+  @let page = result.page;
+  @if (page.totalPages > 1) {
+    <div class="pagination">
+      <button
+        class="secondary disabled:opacity-50"
+        [disabled]="page.number === 0"
+        (click)="loadLoans(page.number - 1)"
+      >
+        Previous
+      </button>
+      Page {{ page.number + 1 }} of {{ page.totalPages }}
+      <button
+        class="secondary disabled:opacity-50"
+        [disabled]="page.number + 1 >= page.totalPages"
+        (click)="loadLoans(page.number + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+} @else {
+  <p class="panel p-6 text-center" role="status">Loading loans.</p>
+}

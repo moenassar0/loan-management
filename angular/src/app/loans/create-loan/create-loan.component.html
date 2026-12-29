@@ -1,0 +1,58 @@
+<section class="create">
+  <a class="text-action" routerLink="/loans">← Back to loans</a>
+  <h1>Create loan</h1>
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()">
+    <label class="wide"
+      >Customer name
+      <input formControlName="customerName" placeholder="Full name" maxlength="120" required />
+      @if (invalid('customerName')) {
+        <small>Enter a customer name.</small>
+      }
+    </label>
+    <label
+      >Loan amount
+      <input
+        formControlName="amount"
+        type="number"
+        min="0.01"
+        step="0.01"
+        placeholder="0.00"
+        required
+      />
+      @if (invalid('amount')) {
+        <small>Use a positive amount with up to 13 digits and two decimal places.</small>
+      }
+    </label>
+    <label
+      >Currency
+      <select formControlName="currency">
+        <option>USD</option>
+        <option>EUR</option>
+        <option>LBP</option>
+      </select>
+    </label>
+    <label class="wide"
+      >Term in months
+      <input
+        formControlName="durationMonths"
+        type="number"
+        placeholder="e.g. 24"
+        min="1"
+        step="1"
+        required
+      />
+      @if (invalid('durationMonths')) {
+        <small>Enter a positive whole number of months.</small>
+      }
+    </label>
+    @if (error()) {
+      <small class="wide" role="alert">{{ error() }}</small>
+    }
+    <div class="wide flex justify-end gap-3">
+      <a routerLink="/loans" class="secondary">Cancel</a>
+      <button type="submit" class="primary disabled:opacity-60" [disabled]="submitting()">
+        {{ submitting() ? 'Creating…' : 'Create loan' }}
+      </button>
+    </div>
+  </form>
+</section>
