@@ -22,9 +22,7 @@
   & .session,
   & .heading,
   & .toolbar,
-  & .search,
-  & .switcher,
-  & .switcher button {
+  & .search {
     display: flex;
     align-items: center;
   }
@@ -256,72 +254,6 @@
     color: #596b85;
     font-size: 13px;
   }
-  & .switcher {
-    gap: 22px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--line);
-  }
-  & .switcher button {
-    gap: 8px;
-    font-weight: 600;
-    border-bottom: 3px solid transparent;
-    padding: 6px 2px 12px;
-    color: #5b6781;
-  }
-  & .switcher span {
-    padding: 1px 7px;
-    border-radius: 8px;
-    background: #e8edf6;
-    font-size: 12px;
-  }
-  & .switcher [aria-pressed='true'] {
-    color: var(--blue);
-    border-color: currentColor;
-  }
-  & .loan-details {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    gap: 22px;
-    padding: 24px;
-  }
-  & dt,
-  & form p {
-    color: #5c6b85;
-  }
-  & dd {
-    margin-top: 4px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-  & .create {
-    max-width: 680px;
-    margin: auto;
-  }
-  & .create h1 {
-    margin: 14px 0 24px;
-  }
-  & form {
-    padding: clamp(18px, 4vw, 32px);
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 22px;
-  }
-  & form label {
-    display: grid;
-    gap: 7px;
-    font-weight: 600;
-    min-width: 0;
-  }
-  & form small {
-    color: #ac2940;
-    font-weight: 400;
-  }
-  & form .ng-invalid.ng-touched {
-    border-color: #cf4057;
-  }
-  & .wide {
-    grid-column: 1/-1;
-  }
   @media (max-width: 720px) {
     & .bar {
       flex-wrap: wrap;
@@ -350,9 +282,6 @@
     }
     & .toolbar {
       padding: 14px;
-    }
-    & form {
-      grid-template-columns: 1fr;
     }
   }
 }
