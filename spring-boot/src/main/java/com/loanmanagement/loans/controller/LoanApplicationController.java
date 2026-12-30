@@ -12,6 +12,10 @@ import com.loanmanagement.loans.service.LoanReviewService;
 import com.loanmanagement.workflow.CamundaService;
 import com.loanmanagement.workflow.dto.response.UserTaskResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.core.Authentication;
@@ -31,21 +35,21 @@ public class LoanApplicationController {
     private final LoanReviewRepository loanReviewRepository;
 
     @GetMapping("api/loans/{id}")
-    public LoanApplicationResponse getLoanApplication(@PathVariable Long id) {
+    public LoanApplicationResponse getLoanApplication(@PathVariable @Positive Long id) {
         return loanApplicationService.getLoanApplication(id);
     }
 
     @GetMapping("api/loans")
     public PagedModel<LoanApplicationResponse> getGetLoanApplications(Authentication authentication,
-                                                              @RequestParam(value = "page", defaultValue = "0") int page,
-                                                              @RequestParam(value = "size", defaultValue = "20") int size){
+                                                              @RequestParam(value = "page", defaultValue = "0") @PositiveOrZero int page,
+                                                              @RequestParam(value = "size", defaultValue = "20") @Positive @Max(100) int size){
         return new PagedModel<>(
                 loanApplicationService.getLoanApplications(page, size)
         );
     }
 
     @GetMapping("api/loans/user-tasks")
-    public List<UserTaskResponse> getTasks(@RequestParam long processInstanceKey, Authentication authentication){
+    public List<UserTaskResponse> getTasks(@RequestParam @Positive long processInstanceKey, Authentication authentication){
         Long userId =  Long.parseLong(authentication.getName());
         return loanApplicationService.getTasks(processInstanceKey, userId);
     }

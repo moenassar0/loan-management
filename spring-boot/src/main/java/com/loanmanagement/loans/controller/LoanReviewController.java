@@ -10,6 +10,7 @@ import com.loanmanagement.workflow.CamundaService;
 import com.loanmanagement.workflow.dto.request.AssignUserTaskRequest;
 import com.loanmanagement.workflow.dto.request.CompleteUserTask;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,7 +39,7 @@ public class LoanReviewController {
     }
 
     @RequestMapping(value = "api/loans/tasks", method = {RequestMethod.GET, RequestMethod.POST})
-    public List<LoanReviewResponse> getLoanReviews(@RequestParam long loanId) {
+    public List<LoanReviewResponse> getLoanReviews(@RequestParam @Positive long loanId) {
         return loanReviewService.getLoanReviews(loanId);
     }
 
