@@ -3,6 +3,8 @@ package com.loanmanagement.loans.service;
 import com.loanmanagement.cms.model.CmsRole;
 import com.loanmanagement.cms.model.CmsUser;
 import com.loanmanagement.cms.repository.CmsUserRepository;
+import com.loanmanagement.common.enums.ErrorCode;
+import com.loanmanagement.common.exception.BusinessException;
 import com.loanmanagement.loans.dto.request.CreateLoanApplicationRequest;
 import com.loanmanagement.loans.dto.response.LoanApplicationResponse;
 import com.loanmanagement.loans.enums.WorkflowStatus;
@@ -48,11 +50,12 @@ public class LoanApplicationService {
     public LoanApplicationResponse getLoanApplication(Long id) {
         return loanApplicationRepository.findById(id)
                 .map(LoanApplicationResponse::new)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found"));
+                .orElseThrow(() -> new BusinessException(ErrorCode.LOAN_NOT_FOUND));
     }
 
-    public boolean createLoanApplication(CreateLoanApplicationRequest loan, Long cmsUserId) throws Exception{
-        CmsUser user = cmsUserRepository.getReferenceById(cmsUserId);
+    public void createLoanApplication(CreateLoanApplicationRequest loan, Long cmsUserId) {
+        CmsUser user = cmsUserRepository.findById(cmsUserId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_USER));
 
         LoanApplication loanApplication = new LoanApplication(user, loan.currency, loan.durationMonths, loan.amount, loan.customerName);
         loanApplicationRepository.saveAndFlush(loanApplication);
@@ -67,23 +70,21 @@ public class LoanApplicationService {
         loanApplication.setWorkflowStatus(WorkflowStatus.STARTED);
 
         loanApplicationRepository.save(loanApplication);
-
-        return true;
     }
 
     public List<UserTaskResponse> getTasks(long processInstanceKey, Long userId){
         List<UserTaskResponse> response = new ArrayList<>();
-        List<UserTask> tasks = this.camundaService.getTasks(processInstanceKey);
-        LoanApplication loan = loanApplicationRepository.findByProcessInstanceKey(processInstanceKey).orElseThrow(() -> new RuntimeException("Loan not found"));
-        CmsRole userRole = cmsUserRepository.findWithRoleById(userId).orElseThrow(() -> new RuntimeException("User not found")).getRole();
+        LoanApplication loan = loanApplicationRepository.findByProcessInstanceKey(processInstanceKey).orElseThrow(() -> new BusinessException(ErrorCode.LOAN_NOT_FOUND));
+        CmsRole userRole = cmsUserRepository.findWithRoleById(userId).orElseThrow(() -> new BusinessException(ErrorCode.INVALID_USER)).getRole();
         LoanReview firstLoanReview = loanReviewRepository.findByLoanIdAndElementId(loan.getId(), "Review1").orElse(null);
+        List<UserTask> tasks = this.camundaService.getTasks(processInstanceKey);
 
         for(UserTask task : tasks){
-            // If the frontend completes a task and calls the user tasks api with little or no delay camunda might return stale data
+            // If the frontend completes a task and calls the user tasks api with little or no delay Camunda might return stale data
             // Let's filter it out by checking our loan_review table
-//            if (loanReviewRepository.findByTaskKey(task.getUserTaskKey()).isPresent()) {
-//                continue;
-//            }
+            if (loanReviewRepository.findByTaskKey(task.getUserTaskKey()).isPresent()) {
+                continue;
+            }
 
             // Can this CMS user claim this task ?
             // (1) Check for role

@@ -3,6 +3,8 @@ package com.loanmanagement.loans.service;
 import com.loanmanagement.cms.model.CmsRole;
 import com.loanmanagement.cms.model.CmsUser;
 import com.loanmanagement.cms.repository.CmsUserRepository;
+import com.loanmanagement.common.enums.ErrorCode;
+import com.loanmanagement.common.exception.BusinessException;
 import com.loanmanagement.loans.dto.response.LoanReviewResponse;
 import com.loanmanagement.loans.enums.LoanStatus;
 import com.loanmanagement.loans.enums.ReviewDecision;
@@ -38,35 +40,34 @@ public class LoanReviewService {
 
     @Transactional
     public void completeAction(CompleteUserTask completeUserTask, Long cmsUserId){
+        // Validate task through existence inside loan_review table and task state
         Long userTaskKey = completeUserTask.getUserTaskKey();
+        if (loanReviewRepository.findByTaskKey(userTaskKey).isPresent()) {
+            throw new BusinessException(ErrorCode.TASK_ALREADY_REVIEWED);
+        }
+
         UserTask task = camundaService.getUserTaskDetails(userTaskKey);
         UserTaskState userTaskState = task.getState();
 
-        // Validate task through existence inside loan_review table and task state
-        if (loanReviewRepository.findByTaskKey(
-                userTaskKey).isPresent()) {
-            throw new RuntimeException("Task already reviewed");
-        }
-
         if(userTaskState != UserTaskState.CREATED){
-            throw new RuntimeException("Task is not new");
+            throw new BusinessException(ErrorCode.TASK_NOT_ACTIVE);
         }
 
         long processInstanceKey = task.getProcessInstanceKey();
-        CmsUser cmsUser = cmsUserRepository.findWithRoleById(cmsUserId).orElseThrow(() -> new RuntimeException("User not found"));
+        CmsUser cmsUser = cmsUserRepository.findWithRoleById(cmsUserId).orElseThrow(() -> new BusinessException(ErrorCode.INVALID_USER));
         CmsRole userRole = cmsUser.getRole();
 
         LoanApplication loanApplication = loanApplicationRepository
                 .findByProcessInstanceKey(processInstanceKey)
-                .orElseThrow(() -> new RuntimeException("Loan not found"));
+                .orElseThrow(() -> new BusinessException(ErrorCode.LOAN_NOT_FOUND));
 
         // Validate loan and workflow status
-        if(loanApplication.getStatus() != LoanStatus.PENDING){
-            throw new RuntimeException("Current loan is not pending");
+        if(loanApplication.getStatus() != LoanStatus.PENDING) {
+            throw new BusinessException(ErrorCode.LOAN_NOT_PENDING);
         }
 
         if(loanApplication.getWorkflowStatus() != WorkflowStatus.STARTED){
-            throw new RuntimeException("Current loan's workflow is not pending");
+            throw new BusinessException(ErrorCode.WORKFLOW_NOT_ACTIVE);
         }
 
         LoanReview firstLoanReview = loanReviewRepository.findByLoanIdAndElementId(loanApplication.getId(), "Review1").orElse(null);
@@ -74,7 +75,7 @@ public class LoanReviewService {
         LoanTaskPermissions loanTaskPermissions = loanTaskPolicy.getPermissions(cmsUserId, task, userRole, firstLoanReview);
 
         if(!loanTaskPermissions.isCanReview()){
-            throw new RuntimeException("User can't complete current task");
+            throw new BusinessException(ErrorCode.REVIEW_NOT_ALLOWED);
         }
 
         // Create loan review instance and update loan status, loan workflow status, and call camunda complete api
@@ -112,35 +113,42 @@ public class LoanReviewService {
                 .toList();
     }
 
-    public boolean assignUserTask(Long assigneeId, long userTaskKey){
+    public void assignUserTask(Long assigneeId, long userTaskKey){
+        if (loanReviewRepository.findByTaskKey(userTaskKey).isPresent()) {
+            throw new BusinessException(ErrorCode.TASK_ALREADY_REVIEWED);
+        }
+
         UserTask task = camundaService.getUserTaskDetails(userTaskKey);
-        CmsRole userRole = cmsUserRepository.findWithRoleById(assigneeId).orElseThrow(() -> new RuntimeException("User not found")).getRole();
+        CmsRole userRole = cmsUserRepository.findWithRoleById(assigneeId).orElseThrow(() -> new BusinessException(ErrorCode.INVALID_USER)).getRole();
 
         if (task.getState() != UserTaskState.CREATED) {
-            return false;
+            throw new BusinessException(ErrorCode.TASK_NOT_ACTIVE);
         }
-        if (loanReviewRepository.findByTaskKey(userTaskKey).isPresent()) {
-            return false;
+
+        if (task.getAssignee() != null && !task.getAssignee().isBlank()) {
+            throw new BusinessException(ErrorCode.TASK_ALREADY_ASSIGNED);
         }
 
         LoanApplication loan = loanApplicationRepository
                 .findByProcessInstanceKey(task.getProcessInstanceKey())
-                .orElseThrow(() -> new RuntimeException("Loan not found"));
+                .orElseThrow(() -> new BusinessException(ErrorCode.LOAN_NOT_FOUND));
 
-        if (loan.getStatus() != LoanStatus.PENDING
-                || loan.getWorkflowStatus() != WorkflowStatus.STARTED) {
-            return false;
+        if (loan.getStatus() != LoanStatus.PENDING){
+            throw new BusinessException(ErrorCode.LOAN_NOT_PENDING);
+        }
+
+        if(loan.getWorkflowStatus() != WorkflowStatus.STARTED){
+            throw new BusinessException(ErrorCode.WORKFLOW_NOT_ACTIVE);
         }
 
         LoanReview firstLoanReview = loanReviewRepository.findByLoanIdAndElementId(loan.getId(), "Review1").orElse(null);
 
         LoanTaskPermissions permissions = loanTaskPolicy.getPermissions(assigneeId, task, userRole, firstLoanReview);
         if (!permissions.isCanClaim()) {
-            return false;
+            throw new BusinessException(ErrorCode.CLAIM_NOT_ALLOWED);
         }
 
         camundaService.assignUserTask(userTaskKey, assigneeId);
-        return true;
     }
 
     private Map<String, Object> buildReviewVariables(UserTask task, ReviewDecision decision, Long userId) {

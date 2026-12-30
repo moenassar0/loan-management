@@ -45,10 +45,7 @@ public class LoanReviewController {
     @PostMapping("api/loans/assign")
     public BaseResponse assignUserTask(Authentication authentication, @Valid @RequestBody AssignUserTaskRequest assignUserTaskRequest) {
         Long assigneeId = Long.parseLong(authentication.getName());
-        boolean assigned = loanReviewService.assignUserTask(assigneeId, assignUserTaskRequest.getUserTaskKey());
-        if(assigned){
-            return new BaseResponse("Task assigned successfully", BaseResponse.ResponseStatus.SUCCESS);
-        }
-        return new BaseResponse("Task couldn't be assigned. Missing requirements or wrong task state", BaseResponse.ResponseStatus.FAILED);
+        loanReviewService.assignUserTask(assigneeId, assignUserTaskRequest.getUserTaskKey());
+        return new BaseResponse("Task assigned successfully", BaseResponse.ResponseStatus.SUCCESS);
     }
 }

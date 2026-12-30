@@ -1,20 +1,17 @@
 package com.loanmanagement.loans.controller;
 
-import com.loanmanagement.cms.model.CmsRole;
-import com.loanmanagement.cms.model.CmsUser;
+
 import com.loanmanagement.cms.repository.CmsUserRepository;
+import com.loanmanagement.common.dto.BaseResponse;
 import com.loanmanagement.loans.dto.request.CreateLoanApplicationRequest;
 import com.loanmanagement.loans.dto.response.LoanApplicationResponse;
-import com.loanmanagement.loans.enums.ReviewDecision;
-import com.loanmanagement.loans.model.LoanApplication;
-import com.loanmanagement.loans.model.LoanReview;
 import com.loanmanagement.loans.repository.LoanApplicationRepository;
 import com.loanmanagement.loans.repository.LoanReviewRepository;
 import com.loanmanagement.loans.service.LoanApplicationService;
 import com.loanmanagement.loans.service.LoanReviewService;
 import com.loanmanagement.workflow.CamundaService;
 import com.loanmanagement.workflow.dto.response.UserTaskResponse;
-import io.camunda.client.api.search.response.UserTask;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.security.core.Authentication;
@@ -54,8 +51,9 @@ public class LoanApplicationController {
     }
 
     @PostMapping("api/loans")
-    public boolean createLoanApplication(@RequestBody CreateLoanApplicationRequest createLoanApplicationRequest, Authentication authentication) throws Exception {
+    public BaseResponse createLoanApplication(@Valid @RequestBody CreateLoanApplicationRequest createLoanApplicationRequest, Authentication authentication) {
         Long cmsUserId = Long.parseLong(authentication.getName());
-        return this.loanApplicationService.createLoanApplication(createLoanApplicationRequest, cmsUserId);
+        this.loanApplicationService.createLoanApplication(createLoanApplicationRequest, cmsUserId);
+        return new BaseResponse("Loan created successfully", BaseResponse.ResponseStatus.SUCCESS);
     }
 }
