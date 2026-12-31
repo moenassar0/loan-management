@@ -76,7 +76,7 @@ export class LoanService {
   }
 
   claimTask(userTaskKey: number) {
-    return this.api.post<{ status: 'SUCCESS' | 'FAILED'; message: string }>('camunda/assign', {
+    return this.api.post<{ status: 'SUCCESS' | 'FAILED'; message: string }>('loans/assign', {
       userTaskKey,
     });
   }
