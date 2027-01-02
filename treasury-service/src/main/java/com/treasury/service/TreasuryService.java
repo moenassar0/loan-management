@@ -110,4 +110,69 @@ public class TreasuryService {
 
         return event;
     }
+
+    @Transactional
+    public FundsEvent confirmReservation(@Valid ReservationCommand command){
+        FundReservation reservation = fundReservationRepository
+                .findForUpdateByLoanId(command.getLoanId())
+                .orElse(null);
+
+        ProcessedCommand oldProcessedCommand = processedCommandRepository.findById(command.getCommandId()).orElse(null);
+
+        if(oldProcessedCommand != null){
+            // Command already processed, republish same event
+            return objectMapper.readValue(oldProcessedCommand.getResult(), FundsEvent.class);
+        }
+
+        FundsEvent event;
+        if(reservation == null){
+            event = new FundsEvent(
+                    UUID.randomUUID(),
+                    command.getCommandId(),
+                    command.getLoanId(),
+                    "REJECTED",
+                    "No fund reservation record found!"
+            );
+        }
+        else{
+            event = switch (reservation.getStatus()) {
+                case RESERVED -> {
+                    reservation.setStatus(ReservationStatus.CONFIRMED);
+
+                    yield new FundsEvent(
+                            UUID.randomUUID(),
+                            command.getCommandId(),
+                            command.getLoanId(),
+                            "CONFIRMED",
+                            ""
+                    );
+                }
+
+                case CONFIRMED -> new FundsEvent(
+                        UUID.randomUUID(),
+                        command.getCommandId(),
+                        command.getLoanId(),
+                        "CONFIRMED",
+                        ""
+                );
+
+                case RELEASED -> new FundsEvent(
+                        UUID.randomUUID(),
+                        command.getCommandId(),
+                        command.getLoanId(),
+                        "REJECTED",
+                        "Reservation already released"
+                );
+            };
+        }
+
+        ProcessedCommand processedCommand = new ProcessedCommand();
+        processedCommand.setCommandId(command.getCommandId());
+        processedCommand.setCommandType(CommandType.CONFIRM);
+        processedCommand.setLoanId(command.getLoanId());
+        processedCommand.setResult(objectMapper.writeValueAsString(event));
+        processedCommandRepository.save(processedCommand);
+
+        return event;
+    }
 }
