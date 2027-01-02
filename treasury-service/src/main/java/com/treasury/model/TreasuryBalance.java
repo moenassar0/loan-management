@@ -24,9 +24,6 @@ public class TreasuryBalance {
     @Column(name = "available_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal availableBalance = BigDecimal.ZERO;
 
-    @Column(name = "reserved_balance", nullable = false, precision = 19, scale = 2)
-    private BigDecimal reservedBalance = BigDecimal.ZERO;
-
     @Generated(event = {EventType.INSERT, EventType.UPDATE})
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private Instant updatedAt;

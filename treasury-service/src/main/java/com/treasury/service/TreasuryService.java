@@ -73,7 +73,6 @@ public class TreasuryService {
         else if (balance.getAvailableBalance().compareTo(commandAmount) >= 0) {
 
             balance.setAvailableBalance(balance.getAvailableBalance().subtract(commandAmount));
-            balance.setReservedBalance(balance.getReservedBalance().add(commandAmount));
 
             FundReservation reservation = new FundReservation();
             reservation.setAmount(commandAmount);
@@ -104,7 +103,7 @@ public class TreasuryService {
 
         ProcessedCommand processedCommand = new ProcessedCommand();
         processedCommand.setCommandId(command.getCommandId());
-        processedCommand.setCommandType(CommandType.RELEASE);
+        processedCommand.setCommandType(CommandType.RESERVE);
         processedCommand.setLoanId(command.getLoanId());
         processedCommand.setResult(objectMapper.writeValueAsString(event));
         processedCommandRepository.save(processedCommand);

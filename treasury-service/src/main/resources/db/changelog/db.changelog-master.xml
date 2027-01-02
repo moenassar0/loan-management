@@ -5,4 +5,5 @@
     <include file="db/changelog/000-mysql-storage-engine.sql"/>
     <include file="db/changelog/001-treasury.sql"/>
     <include file="db/changelog/002-processed-commands.sql"/>
+    <include file="db/changelog/003-drop-reserved-balance.sql"/>
 </databaseChangeLog>
